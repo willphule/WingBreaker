@@ -13,7 +13,7 @@
       equipped: {},
       upgrades: { hull: 0, shield: 0, weapons: 0, ordnance: 0, thrusters: 0, salvage: 0 },
       progress: { cleared: {}, bonus: {}, best: {}, campaignDone: false, lastMission: null },
-      settings: { music: 0.5, sfx: 0.8, shake: true, muted: false },
+      settings: { music: 0.5, sfx: 0.8, shake: true, muted: false, gl: true },
       stats: { missions: 0, kills: 0, deaths: 0 },
       seenIntro: false,
     };

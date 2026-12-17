@@ -21,7 +21,7 @@
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 body { display: flex; align-items: center; justify-content: center; font-family: var(--body); color: var(--text); }
 #wrap { position: relative; overflow: hidden; background: var(--ink); }
-#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#game, #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #ui { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; display: none; }
 .screen { position: absolute; inset: 0; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px; }
 
