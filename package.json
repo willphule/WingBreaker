@@ -1,0 +1,25 @@
+{
+  "name": "wingbreaker",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node tools/build.js",
+    "smoke": "node tools/smoke.js",
+    "vendor-three": "node tools/vendor-three.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willphule/WingBreaker.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/willphule/WingBreaker/issues"
+  },
+  "homepage": "https://github.com/willphule/WingBreaker#readme",
+  "private": true,
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58"
+  }
+}

@@ -228,7 +228,11 @@
     ctx.imageSmoothingEnabled = true;
     if (G.mode && (G.state === 'mission' || G.state === 'paused')) {
       ctx.save();
-      if (G.shakeAmt > 0.2 && G.state === 'mission') ctx.translate(U.rand(-1, 1) * G.shakeAmt, U.rand(-1, 1) * G.shakeAmt);
+      // The shake offset is kept on G so the 3D canvas underneath can move with this one.
+      const shake = G.shakeAmt > 0.2 && G.state === 'mission';
+      G.shakeX = shake ? U.rand(-1, 1) * G.shakeAmt : 0;
+      G.shakeY = shake ? U.rand(-1, 1) * G.shakeAmt : 0;
+      ctx.translate(G.shakeX, G.shakeY);
       G.mode.draw(ctx);
       ctx.restore();
       if (G.state === 'paused') {
@@ -236,6 +240,7 @@
         ctx.fillRect(0, 0, G.W, G.H);
       }
     } else drawMenu(ctx, dt);
+    if (G.gl3d) G.gl3d.show(!!(G.mode && G.mode.gl && (G.state === 'mission' || G.state === 'paused')));
     G.shakeAmt *= Math.exp(-9 * dt);
   }
 

@@ -15,7 +15,7 @@
   const THEMES = {
     canyon: {
       sky: ['#2a1838', '#a8503a', '#f0a868'], fog: '#e09468', fogStart: 40, ground: ['#b8683f', '#a65b36'], walls: true,
-      music: 'flight', length: 80, sun: '#ffd9a0',
+      music: 'flight', length: 80, sun: '#ffd9a0', gl: true,
       patterns: [['darts', 3], ['swoop', 2], ['turrets', 2], ['pillars', 3], ['arch', 2], ['wallgap', 1.6, 8], ['gunship', 1.2, 22], ['chasers', 1, 34], ['boostrings', 0.7]],
       bonusTimes: [16, 34, 52, 70], bonusKind: 'pylon',
       intro: [['harrow', 'Wingbreaker, you are clear to engage. Stay low and fast through the canyon.'], ['juno', 'Relay pylons line the canyon walls. Drop three and we can go over the Stormwall!']],
@@ -167,6 +167,8 @@
   };
 
   const WEAPON_COL = { pulse: '#7fe4ff', repeater: '#8dffa8', scatter: '#ffb347', rail: '#d6a8ff' };
+  // The 3D renderer (js/gl.js) draws from the same numbers.
+  if (G.gl3d) G.gl3d.K = { PZ, FAR, GROUND, SHIP_SC, WEAPON_COL };
 
   class Flight {
     constructor(mission, stats) {
@@ -209,6 +211,8 @@
       // Time control (hit-stop, slow motion), kill chains, close calls and the WINGBREAK meter.
       this.hasBreak = true;
       this.shipModel = MD.shipPaint(G.save.data.paint);
+      // Themes marked `gl` are drawn in real 3D when the browser can do it; see drawGL().
+      this.gl = G.gl3d && G.gl3d.wanted(this.th) ? G.gl3d.get() : null;
       this.sortie = !!mission.sortie;
       this.wave = 1;
       this.score = 0;
@@ -1530,6 +1534,7 @@
 
     // ---------- Drawing ----------
     draw(ctx) {
+      if (this.gl) return this.drawGL(ctx);
       const V = this.view;
       const th = this.th;
       ctx.save();
@@ -1583,6 +1588,37 @@
       }
       this.drawSpeedLines(ctx);
       ctx.restore();
+      this.drawScreenFx(ctx);
+    }
+
+    // Real-3D path: js/gl.js draws the world on its own canvas underneath, and this canvas keeps
+    // only what belongs on top of it (markers, the few effects not yet moved over, and the HUD).
+    drawGL(ctx) {
+      try {
+        this.gl.render(this);
+      } catch (e) {
+        console.error(e);
+        G.gl3d.failed = true;
+        this.gl = null;
+        return this.draw(ctx);
+      }
+      ctx.clearRect(-40, -40, G.W + 80, G.H + 80);
+      ctx.save();
+      ctx.translate(G.W / 2, G.H / 2);
+      ctx.rotate(this.camRoll);
+      ctx.translate(-G.W / 2, -G.H / 2);
+      for (const e of this.ents) {
+        if (e.type === 'laser' || (e.type === 'hazard' && (e.kind === 'geyser' || e.kind === 'strike'))) this.drawEnt(ctx, e);
+        else if (e.model && e.z >= R.NEAR + 0.2) this.drawEntMarks(ctx, e);
+      }
+      if (this.phase !== 'dead' && this.p.z >= R.NEAR + 0.5) this.drawShieldFlash(ctx);
+      this.drawSpeedLines(ctx);
+      ctx.restore();
+      this.drawScreenFx(ctx);
+    }
+
+    // Full-screen flashes and the HUD, shared by both renderers.
+    drawScreenFx(ctx) {
       if (this.flashT > 0) {
         ctx.fillStyle = `rgba(220,230,255,${this.flashT * 0.8})`;
         ctx.fillRect(0, 0, G.W, G.H);
@@ -2046,6 +2082,12 @@
       }
       if (!e.model) return;
       R.drawModel(ctx, V, e.model, e.x, e.y, e.z, e.rx, e.ry, e.rz, e.sc, { flash: e.flash > 0 ? 0.75 : 0 });
+      this.drawEntMarks(ctx, e);
+    }
+
+    // Markers drawn over a model: shield ring, raider chevron, bonus arrow.
+    drawEntMarks(ctx, e) {
+      const V = this.view;
       if (e.shielded) {
         const sp = R.project(V, e.x, e.y, e.z);
         if (sp) {
@@ -2140,6 +2182,12 @@
         }
       }
       ctx.restore();
+      this.drawShieldFlash(ctx);
+    }
+
+    drawShieldFlash(ctx) {
+      const p = this.p;
+      const V = this.view;
       if (this.v.shieldFlash > 0 && this.v.shield > 0) {
         const c = R.project(V, p.x, p.y, p.z);
         if (c) {

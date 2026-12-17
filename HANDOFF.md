@@ -49,6 +49,16 @@ Follow-ups done after the pass: Lantern Escort is a Sortie sector (losing the La
 
 Ideas for later, not started: paint for the on-foot pilot, and a per-wave Sortie leaderboard instead of one best score per sector.
 
+## 3D renderer trial (branch `gl-canyon`)
+
+Redstone Canyon is drawn by `js/gl.js` on a second canvas (`#gl`) under the 2D one. `flight.js` still runs all the game logic and still draws the HUD, reticle, markers and speed lines on the 2D canvas.
+
+- A theme opts in with `gl: true` in `THEMES`. Only `canyon` has it. `Flight.drawGL()` is the 3D path; `Flight.draw()` is the classic one and is untouched for every other theme.
+- `gl.js` reads the Flight object each frame: `ents`, `bolts`, `eb`, `parts`, `trails`, `arcs`, `p`, `view`, `camRoll`, `dist`. It uses the same projection as `G.r3d.project`, so 2D overlays line up.
+- Not moved to 3D yet, so still drawn in 2D on top: laser gates, lightning strikes and geysers. To bring over another theme, build its scenery in `Renderer.setTheme()` (corridor, clouds, stars, lava, the Lantern) and move those three effects.
+- Look and feel knobs, all in `js/gl.js`: lights in `setTheme()`, wall shape in `updateWalls()`, glow shapes in `BATCH_FS`, bloom and vignette in `FINAL_FS` and the `post.run()` call.
+- `js/vendor/three.js` is generated (2 MB). It makes `dist/wingbreaker.html` about 2.5 MB; minifying it would need a bundler such as esbuild.
+
 ## Tuning knobs (all in `js/flight.js`)
 
 - Break meter gain: `kill()` (0.025 a kill, 0.08 for heavies, plus a chain bonus), `graze()` (0.05) and the roll deflect in `updateEnemyBullets()` (0.04).
@@ -60,6 +70,7 @@ Ideas for later, not started: paint for the on-foot pilot, and a per-wave Sortie
 ## How it is tested
 
 - `node --check` on every changed script.
+- `node tools/shot.js <folder> canyon` for screenshots of the 3D renderer on the real graphics card.
 - A headless Chromium smoke test (`tools/smoke.js`, needs Playwright) that loads each flight mission with `?mission=<id>`, holds fire while steering, fires WINGBREAK, jumps to the boss, kills it, and fails on any console error.
 - Sortie was checked by forcing all eight bosses in turn into one run, then dying and reading the results screen.
 

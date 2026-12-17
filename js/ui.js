@@ -572,6 +572,7 @@
         <label class="set-row"><span>Effects volume</span><input class="nav" type="range" id="s-sfx" min="0" max="1" step="0.1" value="${st.sfx}"></label>
         <label class="set-row"><span>Mute all sound (M)</span><input class="nav" type="checkbox" id="s-mute" ${st.muted ? 'checked' : ''}></label>
         <label class="set-row"><span>Screen shake</span><input class="nav" type="checkbox" id="s-shake" ${st.shake ? 'checked' : ''}></label>
+        ${G.gl3d && G.gl3d.supported() ? `<label class="set-row"><span>3D renderer, Redstone Canyon (G)</span><input class="nav" type="checkbox" id="s-gl" ${st.gl !== false ? 'checked' : ''}></label>` : ''}
         <div class="row">
           <button class="nav btn small danger" id="s-reset">Erase save data</button>
           <button class="nav btn primary small" data-autofocus id="b-back">Done</button>
@@ -584,12 +585,18 @@
       st.sfx = parseFloat(document.getElementById('s-sfx').value);
       st.muted = document.getElementById('s-mute').checked;
       st.shake = document.getElementById('s-shake').checked;
+      const gl = document.getElementById('s-gl');
+      if (gl) {
+        st.gl = gl.checked;
+        // Changed from the pause menu: swap the renderer of the flight in progress.
+        if (G.mode && G.mode.th && G.mode.th.gl) G.mode.gl = st.gl ? G.gl3d.get() : null;
+      }
       G.audio.setVolumes(st.music, st.sfx);
       G.audio.setMuted(st.muted);
       G.save.write();
     };
     ['s-music', 's-sfx'].forEach((id) => document.getElementById(id).addEventListener('input', apply));
-    ['s-mute', 's-shake'].forEach((id) => document.getElementById(id).addEventListener('change', apply));
+    ['s-mute', 's-shake', 's-gl'].forEach((id) => document.getElementById(id) && document.getElementById(id).addEventListener('change', apply));
     document.getElementById('s-reset').onclick = () => {
       if (!armed) {
         armed = true;
